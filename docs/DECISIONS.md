@@ -79,3 +79,4 @@
 - La couleur orange de la figure (#FF8F00) est secondaire.
 - Le logo est plus petit que 432 px : il sera centré avec marge sur fond blanc/sombre pour l'icône adaptive.
 - Icône monochrome : silhouette de la figure (personnage bras levés) en blanc pour la barre de statut.
+

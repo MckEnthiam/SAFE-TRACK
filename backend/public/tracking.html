@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>SafeTrack - Suivi en direct</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <style>
+    :root {
+      --primary: #C62828;
+      --primary-dark: #8E0000;
+      --bg: #ffffff;
+      --surface: #f5f5f5;
+      --text: #212121;
+      --text-secondary: #757575;
+      --border: #e0e0e0;
+      --shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --surface: #1e1e1e;
+        --text: #e0e0e0;
+        --text-secondary: #9e9e9e;
+        --border: #333333;
+        --shadow: 0 2px 8px rgba(0,0,0,0.4);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    header img {
+      height: 36px;
+      border-radius: 8px;
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    header .subtitle {
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .status-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #9e9e9e;
+    }
+    .dot.active { background: #43a047; animation: pulse 1.5s infinite; }
+    .dot.ended { background: #ef5350; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    #map {
+      flex: 1;
+      min-height: 300px;
+    }
+
+    .info-panel {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .info-panel p { margin: 2px 0; }
+
+    .error-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 40px 20px;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .error-state .icon { font-size: 3rem; }
+    .error-state h2 { color: var(--primary); }
+
+    noscript {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 40px;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <p>⚠️ JavaScript est requis pour afficher cette page de suivi en direct.</p>
+    <p>Veuillez activer JavaScript dans votre navigateur.</p>
+  </noscript>
+
+  <header id="app-header" style="display:none">
+    <img src="/logo.png" alt="SafeTrack" onerror="this.style.display='none'">
+    <div>
+      <h1>SafeTrack - Suivi en direct</h1>
+      <div class="subtitle" id="alert-type-label">Chargement...</div>
+    </div>
+  </header>
+
+  <div class="status-bar" id="status-bar" style="display:none">
+    <div class="status-indicator">
+      <div class="dot" id="status-dot"></div>
+      <span id="status-text">Connexion...</span>
+    </div>
+    <div class="status-indicator" id="pos-info" style="display:none">
+      📍 <span id="pos-count">0</span> positions
+    </div>
+    <div class="status-indicator" id="last-update-info" style="display:none">
+      🕐 <span id="last-update">-</span>
+    </div>
+  </div>
+
+  <div id="map" style="display:none"></div>
+
+  <div class="info-panel" id="info-panel" style="display:none">
+    <p id="coords-text"></p>
+    <p id="accuracy-text"></p>
+  </div>
+
+  <div class="error-state" id="error-state" style="display:none">
+    <div class="icon">🔒</div>
+    <h2>Lien expiré ou invalide</h2>
+    <p>Ce lien de suivi n'est plus actif ou n'existe pas.</p>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    const jeton = location.pathname.split('/').pop();
+    let map, marker, polyline, positions = [];
+    let positionCount = 0;
+
+    async function init() {
+      try {
+        const res = await fetch(`/api/t/${jeton}`);
+        if (!res.ok) {
+          document.getElementById('error-state').style.display = 'flex';
+          return;
+        }
+
+        const { alert, positions: existing } = await res.json();
+
+        // Show UI
+        document.getElementById('app-header').style.display = 'flex';
+        document.getElementById('status-bar').style.display = 'flex';
+        document.getElementById('map').style.display = 'block';
+        document.getElementById('info-panel').style.display = 'block';
+
+        const typeLabels = {
+          SOS: '🆘 SOS',
+          CHUTE: '⬇️ Chute détectée',
+          IMMOBILITE: '⏸️ Immobilité',
+          DEPLACEMENT_SUSPECT: '⚠️ Déplacement suspect',
+          SORTIE_ZONE: '🚫 Sortie de zone',
+        };
+
+        document.getElementById('alert-type-label').textContent =
+          typeLabels[alert.type] || alert.type;
+
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+
+        if (alert.statut === 'active') {
+          statusDot.className = 'dot active';
+          statusText.textContent = 'Alerte active';
+        } else {
+          statusDot.className = 'dot ended';
+          statusText.textContent = 'Alerte terminée';
+        }
+
+        // Init map
+        map = L.map('map');
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap contributors',
+          maxZoom: 19,
+        }).addTo(map);
+
+        polyline = L.polyline([], { color: '#C62828', weight: 3 }).addTo(map);
+
+        // Add existing positions
+        for (const pos of existing) {
+          addPosition(pos.latitude, pos.longitude, pos.horodatage);
+        }
+
+        if (positions.length === 0) {
+          map.setView([48.8566, 2.3522], 12);
+        }
+
+        // Connect to socket if alert is active
+        if (alert.statut === 'active') {
+          const socket = io({ auth: { token: '' } });
+
+          socket.on('connect', () => {
+            socket.emit('subscribe:alert', alert.id);
+          });
+
+          socket.on('position:update', (data) => {
+            if (data.alertId === alert.id) {
+              addPosition(data.latitude, data.longitude, new Date().toISOString());
+            }
+          });
+
+          socket.on('alert:ended', (data) => {
+            if (data.alertId === alert.id) {
+              statusDot.className = 'dot ended';
+              statusText.textContent = 'Alerte terminée';
+            }
+          });
+        }
+
+      } catch (err) {
+        document.getElementById('error-state').style.display = 'flex';
+      }
+    }
+
+    function addPosition(lat, lng, timestamp) {
+      positions.push([lat, lng]);
+      polyline.setLatLngs(positions);
+
+      // Update or create marker
+      const icon = L.divIcon({
+        html: '<div style="background:#C62828;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></div>',
+        className: '',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+      });
+
+      if (marker) {
+        marker.setLatLng([lat, lng]);
+      } else {
+        marker = L.marker([lat, lng], { icon }).addTo(map);
+      }
+
+      map.panTo([lat, lng]);
+
+      positionCount++;
+      document.getElementById('pos-info').style.display = 'flex';
+      document.getElementById('pos-count').textContent = positionCount;
+      document.getElementById('last-update-info').style.display = 'flex';
+      document.getElementById('last-update').textContent = new Date(timestamp).toLocaleTimeString('fr-FR');
+      document.getElementById('coords-text').textContent =
+        `Coordonnées: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>

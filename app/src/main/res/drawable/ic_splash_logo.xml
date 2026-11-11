@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash logo placeholder - simple shield shape -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M54,10 L90,25 L90,55 C90,72 73,88 54,95 C35,88 18,72 18,55 L18,25 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,55 L50,61 L64,47"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

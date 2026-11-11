@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SafeTrack</string>
+
+    <!-- Navigation -->
+    <string name="nav_accueil">Accueil</string>
+    <string name="nav_carte">Carte</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_historique">Historique</string>
+    <string name="nav_profil">Profil</string>
+
+    <!-- Auth -->
+    <string name="login_titre">Connexion</string>
+    <string name="register_titre">Inscription</string>
+    <string name="email_label">Adresse e-mail</string>
+    <string name="mot_de_passe_label">Mot de passe</string>
+    <string name="confirmer_mdp_label">Confirmer le mot de passe</string>
+    <string name="nom_label">Nom complet</string>
+    <string name="telephone_label">Numéro de téléphone</string>
+    <string name="connexion_btn">Se connecter</string>
+    <string name="inscription_btn">Créer un compte</string>
+    <string name="mdp_oublie">Mot de passe oublié ?</string>
+    <string name="pas_de_compte">Pas encore de compte ?</string>
+    <string name="deja_compte">Déjà un compte ?</string>
+    <string name="otp_titre">Vérification</string>
+    <string name="otp_description">Entrez le code reçu par e-mail</string>
+    <string name="otp_btn">Vérifier</string>
+    <string name="renvoyer_code">Renvoyer le code</string>
+    <string name="deux_facteurs_titre">Authentification à deux facteurs</string>
+    <string name="deux_facteurs_description">Entrez votre code d\'authentification</string>
+    <string name="reinit_mdp_titre">Réinitialisation du mot de passe</string>
+    <string name="reinit_mdp_description">Entrez votre adresse e-mail pour recevoir un lien de réinitialisation</string>
+    <string name="envoyer_btn">Envoyer</string>
+
+    <!-- Home -->
+    <string name="accueil_titre">Accueil</string>
+    <string name="sos_btn">SOS</string>
+    <string name="sos_appui_long">Maintenir appuyé pour déclencher l\'alerte</string>
+    <string name="statut_securise">En sécurité</string>
+    <string name="statut_alerte_active">ALERTE EN COURS</string>
+    <string name="detection_secousse">Détection de secousse</string>
+    <string name="voir_alerte_active">Voir l\'alerte en cours</string>
+    <string name="decompte_titre">Déclenchement de l\'alerte</string>
+    <string name="decompte_description">L\'alerte se déclenchera dans %d secondes</string>
+    <string name="decompte_annuler">Annuler</string>
+
+    <!-- Map -->
+    <string name="carte_titre">Carte</string>
+    <string name="ma_position">Ma position</string>
+    <string name="partage_position">Partage de position</string>
+    <string name="activer_partage">Activer le partage</string>
+    <string name="desactiver_partage">Désactiver le partage</string>
+
+    <!-- Contacts -->
+    <string name="contacts_titre">Contacts</string>
+    <string name="je_protege">Je protège</string>
+    <string name="mes_contacts">Mes contacts</string>
+    <string name="ajouter_contact">Ajouter un contact</string>
+    <string name="modifier_contact">Modifier le contact</string>
+    <string name="nom_contact_label">Nom du contact</string>
+    <string name="inviter_sms">Inviter par SMS</string>
+    <string name="revoquer_acces">Révoquer l\'accès</string>
+    <string name="droits_label">Droits accordés</string>
+    <string name="droit_alertes">Recevoir les alertes</string>
+    <string name="droit_position">Voir ma position</string>
+    <string name="droit_preuves">Voir les preuves</string>
+    <string name="statut_en_attente">En attente</string>
+    <string name="statut_actif">Actif</string>
+    <string name="statut_revoque">Révoqué</string>
+    <string name="aucun_contact">Aucun contact de confiance</string>
+    <string name="aucun_contact_description">Ajoutez des proches pour qu\'ils puissent être alertés en cas d\'urgence.</string>
+
+    <!-- History -->
+    <string name="historique_titre">Historique</string>
+    <string name="detail_alerte">Détail de l\'alerte</string>
+    <string name="type_alerte">Type</string>
+    <string name="date_alerte">Date</string>
+    <string name="duree_alerte">Durée</string>
+    <string name="positions">Positions</string>
+    <string name="preuves">Preuves audio</string>
+    <string name="notifications_envoyees">Notifications envoyées</string>
+    <string name="aucun_historique">Aucun historique d\'alertes</string>
+
+    <!-- Profile -->
+    <string name="profil_titre">Profil</string>
+    <string name="modifier_profil">Modifier le profil</string>
+    <string name="deux_facteurs_activer">Activer l\'A2F</string>
+    <string name="gestion_consentements">Gestion des consentements</string>
+    <string name="cgu">Conditions d\'utilisation</string>
+    <string name="confidentialite">Politique de confidentialité</string>
+    <string name="url_serveur">URL du serveur</string>
+    <string name="exporter_donnees">Exporter mes données</string>
+    <string name="supprimer_compte">Supprimer mon compte</string>
+    <string name="deconnexion">Se déconnecter</string>
+    <string name="a_propos">À propos</string>
+
+    <!-- Alert Screen -->
+    <string name="alerte_titre">Alerte en cours</string>
+    <string name="duree_format">Durée : %s</string>
+    <string name="enregistrement_audio">Enregistrement audio actif</string>
+    <string name="terminer_alerte">Terminer l\'alerte</string>
+    <string name="confirmer_fin_alerte">Confirmer la fin de l\'alerte</string>
+    <string name="confirmer_fin_description">Pour terminer l\'alerte, veuillez vous authentifier.</string>
+
+    <!-- Tracker -->
+    <string name="trackers_titre">Trackers</string>
+    <string name="ajouter_tracker">Ajouter un tracker</string>
+    <string name="modifier_tracker">Modifier le tracker</string>
+    <string name="nom_tracker_label">Nom du tracker</string>
+    <string name="type_tracker_label">Type de tracker</string>
+    <string name="arm_tracker">Armer</string>
+    <string name="disarm_tracker">Désarmer</string>
+    <string name="simuler_position">Simuler une position</string>
+    <string name="aucun_tracker">Aucun tracker</string>
+    <string name="ancre_label">Position d\'ancrage</string>
+    <string name="rayon_label">Rayon (mètres)</string>
+
+    <!-- Settings -->
+    <string name="parametres_titre">Paramètres</string>
+    <string name="url_serveur_description">URL de l\'API (mode debug uniquement)</string>
+
+    <!-- Consent -->
+    <string name="consentement_titre">Autorisations nécessaires</string>
+    <string name="consentement_localisation">Partage de localisation</string>
+    <string name="consentement_localisation_desc">Permet de partager votre position avec vos contacts de confiance en cas d\'alerte.</string>
+    <string name="consentement_micro">Enregistrement audio</string>
+    <string name="consentement_micro_desc">Permet d\'enregistrer l\'environnement sonore comme preuve en cas d\'alerte.</string>
+    <string name="consentement_accepter">Accepter et continuer</string>
+    <string name="consentement_refuser">Refuser</string>
+
+    <!-- Legal -->
+    <string name="legal_titre">Informations légales</string>
+    <string name="version_app">Version de l\'application</string>
+
+    <!-- Generic -->
+    <string name="enregistrer">Enregistrer</string>
+    <string name="annuler">Annuler</string>
+    <string name="confirmer">Confirmer</string>
+    <string name="supprimer">Supprimer</string>
+    <string name="modifier">Modifier</string>
+    <string name="fermer">Fermer</string>
+    <string name="retour">Retour</string>
+    <string name="chargement">Chargement…</string>
+    <string name="erreur_reseau">Erreur de connexion. Vérifiez votre réseau.</string>
+    <string name="erreur_generique">Une erreur s\'est produite.</string>
+    <string name="succes">Opération réussie.</string>
+    <string name="champ_requis">Ce champ est obligatoire.</string>
+    <string name="email_invalide">Adresse e-mail invalide.</string>
+    <string name="mdp_trop_court">Le mot de passe doit comporter au moins 8 caractères.</string>
+    <string name="mdp_non_identiques">Les mots de passe ne correspondent pas.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_alerte">Alertes SafeTrack</string>
+    <string name="notif_channel_service">Service SafeTrack</string>
+    <string name="notif_alerte_titre">Alerte en cours</string>
+    <string name="notif_alerte_desc">SafeTrack surveille votre sécurité</string>
+    <string name="notif_service_titre">SafeTrack actif</string>
+    <string name="notif_service_desc">Protection en arrière-plan</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_logo">Logo SafeTrack</string>
+    <string name="cd_sos">Bouton SOS d\'urgence</string>
+    <string name="cd_profil_icon">Icône profil</string>
+    <string name="cd_carte_icon">Icône carte</string>
+    <string name="cd_contacts_icon">Icône contacts</string>
+    <string name="cd_historique_icon">Icône historique</string>
+    <string name="cd_accueil_icon">Icône accueil</string>
+</resources>

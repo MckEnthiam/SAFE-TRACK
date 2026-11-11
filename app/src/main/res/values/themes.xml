@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base theme - used for splash screen -->
+    <style name="Theme.SafeTrack.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/md_theme_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.SafeTrack</item>
+    </style>
+
+    <!-- Main app theme - Compose handles most theming -->
+    <style name="Theme.SafeTrack" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/md_theme_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
