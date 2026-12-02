@@ -12,8 +12,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.safetrack.app.R
+import com.safetrack.app.data.datastore.SessionManager
 import com.safetrack.app.domain.repository.UserRepository
 import com.safetrack.app.ui.components.SafeTrackTopBar
+import com.safetrack.app.ui.components.rememberPermissionRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +26,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ConsentViewModel @Inject constructor(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
     private val _loading = MutableStateFlow(false)
     val loading = _loading.asStateFlow()
@@ -31,6 +36,7 @@ class ConsentViewModel @Inject constructor(
         viewModelScope.launch {
             _loading.value = true
             userRepository.updateConsent(location, mic)
+            sessionManager.consentDone = true
             _loading.value = false
             onDone()
         }
@@ -45,6 +51,8 @@ fun ConsentScreen(
     var locationConsent by remember { mutableStateOf(true) }
     var micConsent by remember { mutableStateOf(true) }
     val loading by viewModel.loading.collectAsState()
+    // Après les consentements, Android demande les autorisations réelles (GPS, micro, SMS, notifications)
+    val requestPermissions = rememberPermissionRequester { onConsentGiven() }
 
     Scaffold(
         topBar = {
@@ -58,7 +66,7 @@ fun ConsentScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Text(
                     text = "Votre sécurité en toute transparence",
                     style = MaterialTheme.typography.titleLarge,
@@ -126,11 +134,33 @@ fun ConsentScreen(
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Envoi de SMS d'alerte",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "En cas d'alerte, SafeTrack envoie directement depuis votre téléphone un SMS à vos contacts de confiance avec votre position. Aucun serveur ni connexion Internet n'est nécessaire. Les SMS sont facturés selon votre forfait.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             Button(
                 onClick = {
-                    viewModel.saveConsent(locationConsent, micConsent, onConsentGiven)
+                    viewModel.saveConsent(locationConsent, micConsent) { requestPermissions() }
                 },
                 enabled = !loading,
                 modifier = Modifier

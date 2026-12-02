@@ -2,34 +2,32 @@ package com.safetrack.app.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import com.safetrack.app.R
-import com.safetrack.app.util.Constants
-import kotlinx.coroutines.delay
+import com.safetrack.app.util.alertTypeLabel
 
+/**
+ * Décompte avant l'envoi de l'alerte. L'état vient d'EmergencyTrigger : le décompte continue
+ * même si l'écran est quitté, et peut aussi être annulé depuis la notification.
+ */
 @Composable
 fun CountdownDialog(
-    onDismiss: () -> Unit,
-    onConfirmed: () -> Unit
+    type: String,
+    secondsRemaining: Int,
+    onCancel: () -> Unit
 ) {
-    var secondsRemaining by remember { mutableIntStateOf(Constants.SOS_COUNTDOWN_SECONDS) }
-
-    LaunchedEffect(Unit) {
-        while (secondsRemaining > 0) {
-            delay(1000L)
-            secondsRemaining--
-        }
-        onConfirmed()
-    }
-
     AlertDialog(
-        onDismissRequest = onDismiss,
+        // Un toucher accidentel à côté ne doit ni annuler ni valider : seul le bouton annule
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = {
             Text(
                 text = stringResource(R.string.decompte_titre),
@@ -40,30 +38,36 @@ fun CountdownDialog(
         text = {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             ) {
                 Text(
+                    text = alertTypeLabel(type),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
                     text = "$secondsRemaining",
-                    fontSize = 64.sp,
+                    fontSize = 72.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.error
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.decompte_description, secondsRemaining),
-                    style = MaterialTheme.typography.bodyMedium
+                    text = "Vos contacts seront prévenus par SMS avec votre position.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
                 )
             }
         },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+        confirmButton = {
+            Button(
+                onClick = onCancel,
+                modifier = Modifier.fillMaxWidth().height(56.dp)
             ) {
                 Text(
                     text = stringResource(R.string.decompte_annuler),
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }

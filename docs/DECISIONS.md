@@ -80,3 +80,29 @@
 - Le logo est plus petit que 432 px : il sera centré avec marge sur fond blanc/sombre pour l'icône adaptive.
 - Icône monochrome : silhouette de la figure (personnage bras levés) en blanc pour la barre de statut.
 
+
+---
+
+## Version 2.0 : application autonome (sans serveur)
+
+**Problème** : l'application ne fonctionnait que si le backend Node.js tournait sur le PC et que le téléphone était sur le même réseau Wi-Fi. De plus, aucune permission (GPS, micro, SMS) n'était demandée à l'exécution, ce qui empêchait la localisation et l'audio de fonctionner.
+
+**Décision** : toute la logique métier est déplacée sur le téléphone. Le backend n'est plus nécessaire.
+
+| Fonction | Avant (serveur) | Maintenant (téléphone) |
+|---|---|---|
+| Comptes | API + JWT | Base locale, mots de passe PBKDF2-HMAC-SHA256 (120 000 itérations, sel 16 octets) |
+| 2FA | Code e-mail via serveur | TOTP RFC 6238 (application d'authentification), hors-ligne |
+| Mot de passe oublié | E-mail | Code de récupération remis à l'inscription (haché), renouvelé à chaque usage |
+| Notification des contacts | Socket.IO + lien de suivi web | SMS directs (SmsManager), lien Google Maps, mises à jour périodiques |
+| Stockage | SQLite serveur | Room + SQLCipher (AES-256), phrase de passe aléatoire protégée par l'Android Keystore |
+| Preuves audio | Upload + chiffrement serveur | AES-256-GCM avec clé non extractible de l'Android Keystore, empreinte SHA-256 du contenu original |
+| Accès des autorités | Demande / approbation via serveur | Export d'un dossier ZIP après ré-authentification + motif, journalisé (journal d'audit local) |
+| Trackers | Géorepérage serveur | Géorepérage local (haversine), notification locale, alerte « déplacement_suspect » |
+
+**Limites assumées**
+- Les contacts reçoivent des SMS (facturés selon le forfait) et non un suivi en direct sur une page web : c'est le seul canal fiable sans serveur ni Internet.
+- Les preuves ne sont pas transmises automatiquement : l'utilisateur exporte le dossier quand il le décide (cadre contrôlé).
+- Les positions des trackers proviennent de la saisie (coordonnées transmises par le détecteur), de la position du téléphone ou de la simulation : l'intégration d'un modèle matériel précis (BLE/GSM) dépendra du détecteur choisi.
+- Les données sont liées au téléphone : une désinstallation efface tout (pas de sauvegarde cloud, volontairement).
+- Les fonds de carte OpenStreetMap nécessitent Internet au premier affichage (ils sont ensuite mis en cache).

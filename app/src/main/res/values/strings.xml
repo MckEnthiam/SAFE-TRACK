@@ -23,7 +23,7 @@
     <string name="pas_de_compte">Pas encore de compte ?</string>
     <string name="deja_compte">Déjà un compte ?</string>
     <string name="otp_titre">Vérification</string>
-    <string name="otp_description">Entrez le code reçu par e-mail</string>
+    <string name="otp_description">Entrez le code de votre application d\'authentification</string>
     <string name="otp_btn">Vérifier</string>
     <string name="renvoyer_code">Renvoyer le code</string>
     <string name="deux_facteurs_titre">Authentification à deux facteurs</string>
@@ -35,7 +35,6 @@
     <!-- Home -->
     <string name="accueil_titre">Accueil</string>
     <string name="sos_btn">SOS</string>
-    <string name="sos_appui_long">Maintenir appuyé pour déclencher l\'alerte</string>
     <string name="statut_securise">En sécurité</string>
     <string name="statut_alerte_active">ALERTE EN COURS</string>
     <string name="detection_secousse">Détection de secousse</string>
@@ -88,7 +87,7 @@
     <string name="gestion_consentements">Gestion des consentements</string>
     <string name="cgu">Conditions d\'utilisation</string>
     <string name="confidentialite">Politique de confidentialité</string>
-    <string name="url_serveur">URL du serveur</string>
+    
     <string name="exporter_donnees">Exporter mes données</string>
     <string name="supprimer_compte">Supprimer mon compte</string>
     <string name="deconnexion">Se déconnecter</string>
@@ -117,7 +116,6 @@
 
     <!-- Settings -->
     <string name="parametres_titre">Paramètres</string>
-    <string name="url_serveur_description">URL de l\'API (mode debug uniquement)</string>
 
     <!-- Consent -->
     <string name="consentement_titre">Autorisations nécessaires</string>
@@ -154,7 +152,7 @@
     <string name="notif_channel_service">Service SafeTrack</string>
     <string name="notif_alerte_titre">Alerte en cours</string>
     <string name="notif_alerte_desc">SafeTrack surveille votre sécurité</string>
-    <string name="notif_service_titre">SafeTrack actif</string>
+    <string name="notif_service_titre">Protection SafeTrack active</string>
     <string name="notif_service_desc">Protection en arrière-plan</string>
 
     <!-- Content Descriptions -->

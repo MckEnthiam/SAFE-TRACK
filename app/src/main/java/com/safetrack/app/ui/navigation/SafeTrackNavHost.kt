@@ -11,7 +11,14 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
 import com.safetrack.app.R
+import com.safetrack.app.data.datastore.SessionManager
+import com.safetrack.app.service.EmergencyTrigger
+import com.safetrack.app.ui.components.CountdownDialog
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import com.safetrack.app.ui.screens.about.AboutScreen
 import com.safetrack.app.ui.screens.alert.ActiveAlertScreen
 import com.safetrack.app.ui.screens.auth.*
@@ -27,9 +34,41 @@ import com.safetrack.app.ui.screens.profile.ProfileScreen
 import com.safetrack.app.ui.screens.settings.SettingsScreen
 import com.safetrack.app.ui.screens.tracker.TrackerScreen
 
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    private val sessionManager: SessionManager,
+    private val emergencyTrigger: EmergencyTrigger
+) : ViewModel() {
+    /** Décompte en cours avant l'envoi d'une alerte (bouton, secousse, chute, notification). */
+    val pending = emergencyTrigger.pending
+    /** Identifiant de l'alerte qui vient de démarrer. */
+    val alertStarted = emergencyTrigger.started
+    fun cancelCountdown() = emergencyTrigger.cancel()
+
+    /** Écran de départ : la session locale est conservée entre deux lancements. */
+    fun startDestination(): String = when {
+        !sessionManager.isLoggedIn() -> Screen.Login.route
+        !sessionManager.consentDone -> Screen.Consent.route
+        else -> Screen.Home.route
+    }
+}
+
 @Composable
-fun SafeTrackNavHost() {
+fun SafeTrackNavHost(mainViewModel: MainViewModel = hiltViewModel()) {
+    val startDestination = remember { mainViewModel.startDestination() }
     val navController = rememberNavController()
+
+    // Le décompte est global : visible depuis n'importe quel écran, annulable d'un geste
+    val pending by mainViewModel.pending.collectAsState()
+    pending?.let { p ->
+        CountdownDialog(type = p.type, secondsRemaining = p.secondsRemaining, onCancel = { mainViewModel.cancelCountdown() })
+    }
+    // Dès qu'une alerte démarre, on ouvre l'écran de suivi
+    LaunchedEffect(Unit) {
+        mainViewModel.alertStarted.collect { alertId ->
+            navController.navigate(Screen.ActiveAlert.createRoute(alertId)) { launchSingleTop = true }
+        }
+    }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
@@ -77,7 +116,7 @@ fun SafeTrackNavHost() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Login.route,
+            startDestination = startDestination,
             modifier = Modifier.padding(innerPadding)
         ) {
             // Auth flow
@@ -89,6 +128,9 @@ fun SafeTrackNavHost() {
                         navController.navigate(Screen.Consent.route) {
                             popUpTo(Screen.Login.route) { inclusive = true }
                         }
+                    },
+                    onRequires2FA = { email ->
+                        navController.navigate(Screen.Otp.createRoute(email, "2fa"))
                     }
                 )
             }
@@ -96,8 +138,10 @@ fun SafeTrackNavHost() {
             composable(Screen.Register.route) {
                 RegisterScreen(
                     onNavigateToLogin = { navController.popBackStack() },
-                    onNavigateToOtp = { email ->
-                        navController.navigate(Screen.Otp.createRoute(email, "verification"))
+                    onRegistered = {
+                        navController.navigate(Screen.Consent.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
                     }
                 )
             }
@@ -116,7 +160,7 @@ fun SafeTrackNavHost() {
                     type = type,
                     onSuccess = {
                         navController.navigate(Screen.Consent.route) {
-                            popUpTo(Screen.Login.route) { inclusive = true }
+                            popUpTo(0) { inclusive = true }
                         }
                     },
                     onBack = { navController.popBackStack() }
@@ -132,8 +176,10 @@ fun SafeTrackNavHost() {
             composable(Screen.Consent.route) {
                 ConsentScreen(
                     onConsentGiven = {
-                        navController.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Consent.route) { inclusive = true }
+                        if (!navController.popBackStack(Screen.Profile.route, inclusive = false)) {
+                            navController.navigate(Screen.Home.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
                         }
                     }
                 )
@@ -143,13 +189,22 @@ fun SafeTrackNavHost() {
             composable(Screen.Home.route) {
                 HomeScreen(
                     onNavigateToActiveAlert = { alertId ->
-                        navController.navigate(Screen.ActiveAlert.createRoute(alertId))
+                        navController.navigate(Screen.ActiveAlert.createRoute(alertId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateToContacts = {
+                        navController.navigate(Screen.Contacts.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 )
             }
 
             composable(Screen.Map.route) {
-                MapScreen()
+                MapScreen(onNavigateToTrackers = { navController.navigate(Screen.Trackers.route) })
             }
 
             composable(Screen.Contacts.route) {
@@ -226,7 +281,10 @@ fun SafeTrackNavHost() {
             }
 
             composable(Screen.Authority.route) {
-                AuthorityScreen(onBack = { navController.popBackStack() })
+                AuthorityScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenAlert = { id -> navController.navigate(Screen.AlertDetail.createRoute(id)) }
+                )
             }
         }
     }

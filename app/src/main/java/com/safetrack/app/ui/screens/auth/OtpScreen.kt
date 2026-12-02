@@ -45,7 +45,7 @@ fun OtpScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = stringResource(R.string.otp_description),
+                text = "Saisissez le code à 6 chiffres affiché par votre application d'authentification (Google Authenticator, Aegis…) pour le compte",
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center
             )
@@ -68,7 +68,7 @@ fun OtpScreen(
 
             OutlinedTextField(
                 value = code,
-                onValueChange = { if (it.length <= 6) code = it },
+                onValueChange = { v -> if (v.length <= 6) code = v.filter { it.isDigit() } },
                 label = { Text("Code à 6 chiffres") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 textStyle = LocalTextStyle.current.copy(
@@ -84,7 +84,7 @@ fun OtpScreen(
 
             Button(
                 onClick = {
-                    viewModel.verifyOtp(email, code, type, onSuccess)
+                    viewModel.verifyTwoFactor(email, code, onSuccess)
                 },
                 enabled = !state.isLoading && code.length == 6,
                 modifier = Modifier

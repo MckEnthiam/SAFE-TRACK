@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Cleartext permitted for local dev / emulator / LAN IP in debug -->
-    <base-config cleartextTrafficPermitted="true">
+    <!-- L'application n'utilise Internet que pour télécharger les fonds de carte (HTTPS). -->
+    <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
-            <certificates src="user" />
         </trust-anchors>
     </base-config>
 </network-security-config>

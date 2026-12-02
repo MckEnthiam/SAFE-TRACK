@@ -1,134 +1,70 @@
-# Guide de test — SafeTrack
+# Guide de test — SafeTrack 2.0 (mode autonome)
 
-## Comptes de démonstration
+Aucun serveur n'est nécessaire : ne lancez rien sur le PC. Installez l'application et testez directement sur le téléphone.
 
-Créés par `npm run seed` :
+> Sur émulateur, l'envoi de SMS est simulé par l'émulateur (pas de vrai SMS) et la position se règle dans
+> Extended Controls (⋮) > Location. Pour un test réaliste, utilisez un vrai téléphone avec carte SIM.
 
-| Rôle | Email | Mot de passe | Nom |
-|------|-------|-------------|-----|
-| Utilisateur | alice@test.com | MotDePasse10! | Alice Martin |
-| Contact | bob@test.com | MotDePasse10! | Bob Dupont |
-| Autorité | autorite@test.com | MotDePasse10! | Commissaire Legrand |
-| Utilisateur | kodjoakakpo@tmail.com | Verysecuremdp1977 | Kodjo Akakpo |
+## 1. Création du compte
 
-Bob est déjà ajouté comme contact de confiance d'Alice (actif, reçoit les alertes, voit la position).
-Alice a un tracker "Mon Vélo" armé, ancré à Paris (48.8566, 2.3522), rayon 50 m.
+1. Lancer l'app > « Pas encore de compte ? »
+2. Remplir nom, e-mail, téléphone, mot de passe (8 caractères minimum)
+3. Un **code de récupération** s'affiche (ex : `7KQ2-M9XD-4TPA`) : le noter
+4. Écran des consentements > « Accepter et continuer » > accepter les autorisations Android
+5. Au prochain lancement, la session est conservée (pas besoin de se reconnecter)
 
-## 1. Démarrer le backend
+## 2. Mot de passe oublié
 
-```bash
-cd backend
-npm install
-npm run setup     # Première fois uniquement : génère .env
-npm run seed      # Première fois : crée les comptes de test
-npm run dev       # Démarre sur http://localhost:3000
-```
+1. Se déconnecter (Profil > Se déconnecter) > « Mot de passe oublié ? »
+2. Saisir e-mail + code de récupération + nouveau mot de passe
+3. Un **nouveau** code de récupération est affiché (l'ancien est consommé)
 
-Vérifier : `curl http://localhost:3000/api/health` doit renvoyer `{"status":"ok",...}`
+## 3. Authentification à deux facteurs (2FA)
 
-## 2. Ouvrir dans Android Studio
+1. Profil > activer « Authentification à deux facteurs »
+2. Ajouter la clé dans Google Authenticator / Aegis, saisir le code à 6 chiffres
+3. Se déconnecter puis se reconnecter : le code est demandé après le mot de passe
 
-1. File > Open > sélectionner le dossier `SAFE TRACK`
-2. Attendre la synchronisation Gradle (peut prendre quelques minutes la première fois)
-3. Si Android Studio demande le JDK : utiliser le JBR intégré (Settings > Build > Gradle > JDK)
+## 4. Contacts de confiance
 
-## 3. Lancer sur l'émulateur
+1. Onglet Contacts > « Ajouter un contact » (saisie ou « Choisir dans le répertoire »)
+2. Choisir les droits : alertes, position, preuves
+3. Crayon = modifier ; corbeille = supprimer ; puce « Actif » = suspendre/réactiver
+4. Profil > Paramètres > « Envoyer un SMS de test » : le contact doit recevoir le SMS
 
-1. Sélectionner l'AVD (Medium Phone API 37 ou similaire, image **Google APIs**)
-2. Run > Run 'app'
-3. L'app se lance avec l'écran de démarrage (splash screen avec le logo)
+## 5. Alerte SOS
 
-## 4. Donner une position à l'émulateur
+1. Accueil > appui long sur SOS (3 s) → décompte de 5 s annulable
+2. À 0, l'alerte démarre : notification persistante, écran « Alerte en cours »
+3. Les contacts (droit alertes/position) reçoivent un SMS avec le lien Google Maps
+   (au plus tard 15 s après, même sans position GPS)
+4. En se déplaçant, des SMS de mise à jour sont envoyés (intervalle réglable dans Paramètres)
+5. L'audio est enregistré par segments de 30 s, chiffrés
+6. « Terminer l'alerte » + mot de passe → SMS de fin envoyé aux contacts
+7. Fermer l'application pendant l'alerte : le service continue ; à la réouverture, l'accueil affiche « ALERTE EN COURS »
 
-1. Dans l'émulateur : Extended Controls (⋮) > Location
-2. Entrer des coordonnées (ex : Paris : 48.8566, 2.3522)
-3. Cliquer "Set Location"
-4. Pour simuler un déplacement : utiliser un fichier GPX ou changer les coordonnées manuellement
+Variantes : secouer fortement le téléphone 3 fois (type « Secousse ») ; détection de chute (type « Chute »).
+Les deux détections s'activent/désactivent sur l'accueil (réglage mémorisé).
 
-## 5. Scénarios de test
+## 6. Historique et preuves
 
-### 5.1 Inscription avec OTP
+1. Onglet Historique > filtrer par type > ouvrir une alerte
+2. Trajet sur la carte, notifications envoyées, lecture des audios (« intégrité vérifiée » si l'empreinte SHA-256 correspond)
+3. « Exporter le dossier de preuves » > motif + mot de passe → fichier ZIP partagé (e-mail, WhatsApp, Bluetooth…)
+4. Le ZIP contient `rapport.txt`, `positions.csv`, `audio/`, `empreintes.sha256`
+   (contrôle sur PC : `sha256sum -c empreintes.sha256` dans le dossier décompressé)
+5. Profil > Preuves & autorités : liste des alertes + journal d'audit (exports, connexions…)
 
-1. Lancer l'app, appuyer sur "Créer un compte"
-2. Remplir : nom, e-mail, mot de passe (10 caractères minimum), téléphone
-3. Appuyer sur "S'inscrire"
-4. Le code OTP s'affiche dans la console du backend (mode développement)
-5. Saisir le code sur l'écran de vérification
-6. Le compte est créé, redirection vers l'accueil
+## 7. Trackers d'objets
 
-### 5.2 Connexion
+1. Profil > Trackers (ou bouton sur la carte) > « Ajouter un tracker »
+2. « Position » > « Utiliser la position du téléphone » (ou saisir latitude/longitude)
+3. « Armer » > rayon (ex : 100 m)
+4. « Simuler un vol » (ou saisir une position hors zone) → notification « Déplacement suspect »,
+   carte rouge « HORS ZONE », alerte « Déplacement suspect » dans l'historique
+5. Onglet Carte : zone orange, position de l'objet et la vôtre
 
-1. Saisir l'e-mail et le mot de passe d'un compte de test
-2. Appuyer sur "Se connecter"
-3. Si la 2FA est active : saisir le code (affiché dans la console du backend)
+## 8. Données personnelles
 
-### 5.3 Ajout d'un contact de confiance
-
-1. Onglet Contacts > "Ajouter un contact"
-2. Saisir nom et téléphone
-3. Choisir les droits (alertes, position, preuves)
-4. Envoyer l'invitation (SMS via SmsManager si permission accordée)
-5. Le contact apparaît avec le statut "En attente"
-
-### 5.4 Déclenchement d'une alerte SOS
-
-1. Écran d'accueil > appui long sur le bouton SOS (3 secondes)
-2. Un décompte de 10 secondes s'affiche avec un bouton Annuler
-3. À 0 : l'alerte est envoyée automatiquement
-4. Le service de premier plan démarre (notification persistante)
-5. La position GPS est envoyée en continu
-6. L'enregistrement audio démarre
-7. Les contacts sont notifiés (Socket.IO + SMS)
-
-### 5.5 Page de suivi dans le navigateur
-
-1. Dans la console du backend, noter le lien de suivi (`http://localhost:3000/t/<jeton>`)
-2. Ouvrir ce lien dans le navigateur du PC
-3. La carte s'affiche avec la position en temps réel
-4. Changer la position de l'émulateur : la carte se met à jour
-
-### 5.6 Arrêt de l'alerte
-
-1. Sur l'écran d'alerte active, appuyer sur "Arrêter l'alerte"
-2. Saisir le mot de passe du compte (ou utiliser la biométrie)
-3. L'alerte est terminée, le service s'arrête
-4. La page de suivi affiche "Alerte terminée"
-
-### 5.7 Consultation de l'historique
-
-1. Onglet Historique
-2. Sélectionner l'alerte terminée
-3. Voir : carte du trajet, positions, preuves audio (lecteur), notifications envoyées
-4. Filtrer par type ou période
-
-### 5.8 Demande d'autorité et approbation
-
-1. Se connecter avec le compte autorité (autorite@test.com)
-2. Créer une demande d'accès pour une alerte (motif + numéro de dossier)
-3. Se reconnecter avec le compte utilisateur
-4. Onglet Profil > Demandes d'autorité : approuver ou refuser
-5. Si approuvée : l'autorité peut accéder aux preuves pendant 72h
-
-### 5.9 Tracker et sortie de zone
-
-1. Onglet Carte > Trackers > "Mon Vélo" (créé par seed)
-2. Le tracker est armé à Paris (48.8566, 2.3522, rayon 50 m)
-3. En build debug : utiliser le simulateur de tracker
-4. Envoyer une position hors de la zone (ex : 48.8600, 2.3600)
-5. Une alerte DEPLACEMENT_SUSPECT est créée automatiquement
-6. Notification reçue dans l'app
-
-## 6. Test sur téléphone réel
-
-1. Connecter le téléphone au même réseau WiFi que le PC
-2. Noter l'IP du PC (ex : `ipconfig` → 192.168.1.x)
-3. Sur le téléphone : Réglages debug > URL du serveur > `http://192.168.1.x:3000`
-4. Tester les mêmes scénarios
-
-## 7. Vérification du thème
-
-1. Réglages de l'émulateur > Affichage > Mode sombre : activer/désactiver
-2. L'app bascule instantanément entre clair et sombre
-3. Sur Android 12+ : la palette de couleurs vient du fond d'écran (couleurs dynamiques)
-4. Sur Android 11 et moins : palette de repli rouge (#C62828)
-5. Le bouton SOS reste toujours rouge quel que soit le thème
+- Profil > « Exporter mes données » → fichier JSON
+- Profil > « Supprimer mon compte » (mot de passe) → toutes les données et preuves sont effacées

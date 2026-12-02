@@ -1,8 +1,9 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
 }
@@ -16,27 +17,48 @@ android {
         applicationId = "com.safetrack.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "2.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 
-        buildConfigField("String", "SAFETRACK_API_URL", "\"http://10.0.2.2:3000\"")
+    // Signature de production : lue dans keystore.properties (fichier local, hors git).
+    val keystorePropsFile = rootProject.file("keystore.properties")
+    val keystoreProps = Properties().apply {
+        if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
+    }
+    signingConfigs {
+        if (keystorePropsFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         debug {
             isMinifyEnabled = false
-            buildConfigField("String", "SAFETRACK_API_URL", "\"http://10.0.2.2:3000\"")
+            // Tests : `-PqaSuffix` installe une copie isolée (com.safetrack.app.qa) sans toucher aux données existantes
+            if (project.hasProperty("qaSuffix")) applicationIdSuffix = ".qa"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
+            // Téléphones réels uniquement (ARM) : évite d'embarquer les bibliothèques natives pour émulateur
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+            if (project.hasProperty("qaSuffix")) {
+                applicationIdSuffix = ".qa"
+                ndk { abiFilters += "x86_64" } // copie de test : doit aussi tourner sur émulateur
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "SAFETRACK_API_URL", "\"https://api.safetrack.app\"")
         }
     }
 
@@ -82,20 +104,15 @@ dependencies {
     implementation("com.google.dagger:hilt-android:2.54")
     ksp("com.google.dagger:hilt-android-compiler:2.54")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-    implementation("androidx.hilt:hilt-work:1.2.0")
-    ksp("androidx.hilt:hilt-compiler:1.2.0")
 
     // Room
     implementation("androidx.room:room-runtime:2.7.1")
     implementation("androidx.room:room-ktx:2.7.1")
     ksp("androidx.room:room-compiler:2.7.1")
 
-    // Retrofit + OkHttp + Serialization
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-    implementation("com.squareup.retrofit2:converter-kotlinx-serialization:2.11.0")
+    // Base locale chiffrée (SQLCipher)
+    implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
+    implementation("androidx.sqlite:sqlite-ktx:2.4.0")
 
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
@@ -103,19 +120,8 @@ dependencies {
     // Location
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
-    // WorkManager
-    implementation("androidx.work:work-runtime-ktx:2.10.0")
-
-    // osmdroid
-    implementation("org.osmdroid:osmdroid-android:6.1.20")
-
-    // Socket.IO
-    implementation("io.socket:socket.io-client:2.1.1") {
-        exclude(group = "org.json", module = "json")
-    }
-
-    // Biometric
-    implementation("androidx.biometric:biometric:1.1.0")
+    // Carte vectorielle (MapLibre + fonds OpenFreeMap, sans clé d'API)
+    implementation("org.maplibre.gl:android-sdk:11.13.5")
 
     // Splash Screen
     implementation("androidx.core:core-splashscreen:1.0.1")

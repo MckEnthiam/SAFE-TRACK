@@ -15,12 +15,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.safetrack.app.R
 import com.safetrack.app.ui.components.ErrorCard
+import com.safetrack.app.ui.components.RecoveryCodeDialog
 import com.safetrack.app.ui.components.SafeTrackTopBar
 
 @Composable
 fun RegisterScreen(
     onNavigateToLogin: () -> Unit,
-    onNavigateToOtp: (String) -> Unit,
+    onRegistered: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -111,9 +112,7 @@ fun RegisterScreen(
 
             Button(
                 onClick = {
-                    viewModel.register(nom, email, telephone, password, confirmPassword) {
-                        onNavigateToOtp(email)
-                    }
+                    viewModel.register(nom, email, telephone, password, confirmPassword)
                 },
                 enabled = !state.isLoading,
                 modifier = Modifier
@@ -142,5 +141,9 @@ fun RegisterScreen(
                 Text(stringResource(R.string.deja_compte))
             }
         }
+    }
+
+    state.recoveryCode?.let { code ->
+        RecoveryCodeDialog(code = code, onDismiss = onRegistered)
     }
 }

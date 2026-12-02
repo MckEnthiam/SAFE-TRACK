@@ -5,9 +5,7 @@ data class User(
     val nom: String,
     val email: String,
     val telephone: String?,
-    val role: String,
     val deuxFacteursActif: Boolean,
-    val emailVerifie: Boolean,
     val consentementLocalisation: Boolean,
     val consentementMicro: Boolean
 )
@@ -25,12 +23,13 @@ data class Contact(
 data class Alert(
     val id: String,
     val type: String,
+    val modeDeclenchement: String,
     val statut: String,
     val latitude: Double?,
     val longitude: Double?,
     val debuteLe: String,
     val termineeLe: String?,
-    val declenchePar: String?
+    val trackerId: String?
 )
 
 data class AlertDetail(
@@ -52,19 +51,24 @@ data class Position(
 data class Evidence(
     val id: String,
     val alertId: String,
+    val type: String,
     val cheminFichier: String,
-    val taille: Long?,
-    val hashIntegrite: String?,
-    val statut: String,
+    val taille: Long,
+    val hashIntegrite: String,
+    val estChiffree: Boolean,
+    val algorithme: String,
+    val vecteurInit: String,
     val creeLe: String
 )
 
 data class AlertNotification(
     val id: String,
-    val contactId: String,
+    val contactId: String?,
     val contactNom: String,
+    val type: String,
+    val canal: String,
     val statut: String,
-    val envoye: Boolean
+    val envoyeeLe: String
 )
 
 data class Tracker(
@@ -76,11 +80,22 @@ data class Tracker(
     val ancreLatitude: Double?,
     val ancreLongitude: Double?,
     val rayon: Double?,
-    val dernierePosition: Position?
+    val dernierePosition: Position?,
+    val adresseBle: String? = null
+) {
+    val isBluetooth: Boolean get() = type.equals("Bluetooth", ignoreCase = true)
+}
+
+data class AuditEntry(
+    val id: String,
+    val action: String,
+    val details: String,
+    val date: String
 )
 
-data class AuthTokens(
-    val accessToken: String,
-    val refreshToken: String,
-    val userId: String
-)
+sealed class LoginResult {
+    data class Success(val userId: String) : LoginResult()
+    data class Requires2FA(val email: String) : LoginResult()
+}
+
+data class TwoFactorSetup(val secret: String, val otpAuthUri: String)

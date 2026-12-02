@@ -1,29 +1,16 @@
-# Add project specific ProGuard rules here.
+# Règles ProGuard / R8 de SafeTrack
 -keepattributes *Annotation*
 -keepattributes SourceFile,LineNumberTable
 -keep public class * extends java.lang.Exception
 
-# Retrofit
--keepattributes Signature
--keepclassmembers,allowshrinking,allowobfuscation interface * {
-    @retrofit2.http.* <methods>;
-}
+# SQLCipher (bibliothèque native appelée par JNI)
+-keep class net.zetetic.database.** { *; }
+-keep class net.zetetic.database.sqlcipher.** { *; }
+-dontwarn net.zetetic.database.**
+
+# Carte (MapLibre)
+-dontwarn org.maplibre.**
+
+# Security crypto / Tink
+-dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**
--dontwarn kotlin.Unit
--dontwarn retrofit2.KotlinExtensions
--dontwarn retrofit2.KotlinExtensions$*
-
-# OkHttp
--dontwarn okhttp3.**
--dontwarn okio.**
-
-# Kotlinx Serialization
--keepclassmembers class kotlinx.serialization.json.** { *; }
--keep,includedescriptorclasses class com.safetrack.app.**$$serializer { *; }
--keepclassmembers class com.safetrack.app.** {
-    *** Companion;
-}
-
-# Socket.IO
--keep class io.socket.** { *; }
--keep class com.github.nkzawa.** { *; }

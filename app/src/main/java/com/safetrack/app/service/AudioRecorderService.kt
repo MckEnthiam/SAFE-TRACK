@@ -26,12 +26,14 @@ class AudioRecorderService @Inject constructor(
     val recordedSegmentFlow: SharedFlow<File> = _recordedSegmentFlow.asSharedFlow()
 
     @Suppress("DEPRECATION")
+    @Synchronized
     fun startSegment(alertId: String): File? {
         if (!PermissionHelper.hasPermission(context, android.Manifest.permission.RECORD_AUDIO)) {
             return null
         }
 
-        stopRecording()
+        // Un segment déjà en cours est d'abord finalisé (il reste sur le disque)
+        if (isRecording) stopSegment()
 
         val outputDir = File(context.filesDir, "audio_evidence/$alertId").apply { mkdirs() }
         val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
@@ -63,6 +65,7 @@ class AudioRecorderService @Inject constructor(
         }
     }
 
+    @Synchronized
     fun stopSegment(): File? {
         val file = currentFile
         try {

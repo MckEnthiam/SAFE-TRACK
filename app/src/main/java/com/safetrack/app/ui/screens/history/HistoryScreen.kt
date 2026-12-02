@@ -1,6 +1,8 @@
 package com.safetrack.app.ui.screens.history
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,6 +21,8 @@ import com.safetrack.app.ui.components.EmptyState
 import com.safetrack.app.ui.components.LoadingState
 import com.safetrack.app.ui.components.SafeTrackTopBar
 import com.safetrack.app.ui.theme.SafeTrackRed
+import com.safetrack.app.util.alertStatusLabel
+import com.safetrack.app.util.alertTypeLabel
 import com.safetrack.app.util.toDisplayDate
 
 @Composable
@@ -42,6 +46,7 @@ fun HistoryScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -64,6 +69,11 @@ fun HistoryScreen(
                     selected = state.selectedTypeFilter == "secousse",
                     onClick = { viewModel.filterByType("secousse") },
                     label = { Text("Secousse") }
+                )
+                FilterChip(
+                    selected = state.selectedTypeFilter == "deplacement_suspect",
+                    onClick = { viewModel.filterByType("deplacement_suspect") },
+                    label = { Text("Objets") }
                 )
             }
 
@@ -109,14 +119,14 @@ fun AlertHistoryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Alerte ${alert.type.replaceFirstChar { it.uppercase() }}",
+                    text = alertTypeLabel(alert.type),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = SafeTrackRed
                 )
                 SuggestionChip(
                     onClick = {},
-                    label = { Text(alert.statut) }
+                    label = { Text(alertStatusLabel(alert.statut)) }
                 )
             }
 

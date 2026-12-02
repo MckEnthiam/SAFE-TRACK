@@ -3,22 +3,20 @@ package com.safetrack.app.ui.screens.contacts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.safetrack.app.domain.model.Contact
-import com.safetrack.app.domain.model.User
 import com.safetrack.app.domain.repository.ContactDroits
 import com.safetrack.app.domain.repository.ContactRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ContactsUiState(
     val contacts: List<Contact> = emptyList(),
-    val protectedUsers: List<User> = emptyList(),
-    val isLoading: Boolean = false,
-    val errorMessage: String? = null,
-    val selectedTab: Int = 0 // 0: Mes contacts, 1: Je protège
+    val isLoading: Boolean = true,
+    val errorMessage: String? = null
 )
 
 @HiltViewModel
@@ -30,48 +28,40 @@ class ContactsViewModel @Inject constructor(
     val uiState: StateFlow<ContactsUiState> = _uiState.asStateFlow()
 
     init {
-        loadData()
-    }
-
-    fun loadData() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
-            val contactsResult = contactRepository.getContacts()
-            val protectedResult = contactRepository.getProtectedUsers()
-
-            _uiState.value = _uiState.value.copy(
-                isLoading = false,
-                contacts = contactsResult.getOrNull() ?: emptyList(),
-                protectedUsers = protectedResult.getOrNull() ?: emptyList(),
-                errorMessage = contactsResult.exceptionOrNull()?.message
-            )
+            contactRepository.observeContacts().collectLatest { list ->
+                _uiState.value = _uiState.value.copy(contacts = list, isLoading = false)
+            }
         }
-    }
-
-    fun selectTab(index: Int) {
-        _uiState.value = _uiState.value.copy(selectedTab = index)
     }
 
     fun addContact(nom: String, telephone: String, droits: ContactDroits, onSuccess: () -> Unit) {
         viewModelScope.launch {
-            val result = contactRepository.addContact(nom, telephone, droits)
-            if (result.isSuccess) {
-                loadData()
-                onSuccess()
-            } else {
-                _uiState.value = _uiState.value.copy(
-                    errorMessage = result.exceptionOrNull()?.message ?: "Erreur d'ajout"
-                )
-            }
+            contactRepository.addContact(nom, telephone, droits)
+                .onSuccess { _uiState.value = _uiState.value.copy(errorMessage = null); onSuccess() }
+                .onFailure { _uiState.value = _uiState.value.copy(errorMessage = it.message ?: "Erreur d'ajout") }
         }
     }
 
-    fun revokeContact(id: String) {
+    fun updateContact(id: String, nom: String, telephone: String, droits: ContactDroits, onSuccess: () -> Unit) {
         viewModelScope.launch {
-            val result = contactRepository.revokeContact(id)
-            if (result.isSuccess) {
-                loadData()
-            }
+            contactRepository.updateContact(id, nom, telephone, droits)
+                .onSuccess { _uiState.value = _uiState.value.copy(errorMessage = null); onSuccess() }
+                .onFailure { _uiState.value = _uiState.value.copy(errorMessage = it.message ?: "Erreur de modification") }
         }
+    }
+
+    fun deleteContact(id: String) {
+        viewModelScope.launch { contactRepository.deleteContact(id) }
+    }
+
+    fun toggleSuspended(contact: Contact) {
+        viewModelScope.launch {
+            contactRepository.setContactStatus(contact.id, if (contact.statut == "revoque") "actif" else "revoque")
+        }
+    }
+
+    fun clearError() {
+        _uiState.value = _uiState.value.copy(errorMessage = null)
     }
 }

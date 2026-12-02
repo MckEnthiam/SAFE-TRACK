@@ -1,0 +1,61 @@
+name: safetrack
+description: "SafeTrack - sécurité personnelle et suivi d'objets, 100 % sur le téléphone."
+publish_to: 'none'
+version: 3.0.0+4
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Bibliothèque Material 3 (séparée du framework depuis Flutter 3.47)
+  material_ui: ^1.11.1
+
+  # État de l'application
+  provider: 6.1.5+1
+
+  # Stockage chiffré (base SQLCipher + coffre de clés du téléphone)
+  sqflite_sqlcipher: 3.4.1
+  flutter_secure_storage: 11.2.0
+
+  # Cryptographie (PBKDF2, AES-256-GCM, SHA-256, TOTP)
+  pointycastle: 4.0.0
+  crypto: 3.0.8
+
+  # Capteurs, position, audio
+  geolocator: 14.1.2
+  sensors_plus: 7.1.1
+  record: 7.1.2
+  audioplayers: 6.8.1
+
+  # Bluetooth (balises des objets)
+  flutter_reactive_ble: 5.6.0
+
+  # Carte vectorielle (fonds OpenFreeMap, sans clé)
+  maplibre_gl: 0.27.1
+
+  # Système
+  permission_handler: 13.0.2
+  url_launcher: 6.3.3
+  share_plus: 13.3.1
+  path_provider: 2.1.6
+  flutter_local_notifications: 22.3.3
+  flutter_native_contact_picker: 0.0.13
+
+  # Utilitaires
+  archive: 4.6.0
+  uuid: 4.6.0
+  intl: any
+  dynamic_color: 2.1.0
+  qr_flutter: 4.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/

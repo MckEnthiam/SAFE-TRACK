@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,31 +25,17 @@ fun LoginScreen(
     onNavigateToRegister: () -> Unit,
     onNavigateToForgotPassword: () -> Unit,
     onLoginSuccess: () -> Unit,
+    onRequires2FA: (String) -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var showServerDialog by remember { mutableStateOf(false) }
-    var serverUrlInput by remember { mutableStateOf(viewModel.getServerUrl()) }
 
     Scaffold(
         topBar = {
-            SafeTrackTopBar(
-                title = stringResource(R.string.login_titre),
-                actions = {
-                    IconButton(onClick = {
-                        serverUrlInput = viewModel.getServerUrl()
-                        showServerDialog = true
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Configuration du serveur"
-                        )
-                    }
-                }
-            )
+            SafeTrackTopBar(title = stringResource(R.string.login_titre))
         }
     ) { paddingValues ->
         Column(
@@ -78,23 +62,18 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.primary
             )
 
+            Text(
+                text = "Vos données restent sur ce téléphone, chiffrées. Aucune connexion à un serveur n'est nécessaire.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+
             Spacer(modifier = Modifier.height(24.dp))
 
             state.error?.let {
                 ErrorCard(message = it)
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = {
-                        serverUrlInput = viewModel.getServerUrl()
-                        showServerDialog = true
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(imageVector = Icons.Default.Settings, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Changer l'adresse du serveur")
-                }
-                Spacer(modifier = Modifier.height(12.dp))
             }
 
             OutlinedTextField(
@@ -136,7 +115,7 @@ fun LoginScreen(
 
             Button(
                 onClick = {
-                    viewModel.login(email, password, onLoginSuccess)
+                    viewModel.login(email, password, onLoginSuccess, onRequires2FA)
                 },
                 enabled = !state.isLoading,
                 modifier = Modifier
@@ -165,65 +144,5 @@ fun LoginScreen(
                 Text(stringResource(R.string.pas_de_compte))
             }
         }
-    }
-
-    if (showServerDialog) {
-        AlertDialog(
-            onDismissRequest = { showServerDialog = false },
-            title = { Text("Configuration du serveur") },
-            text = {
-                Column {
-                    Text(
-                        text = "Entrez l'adresse de votre serveur backend (sur le même réseau Wi-Fi) :",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    OutlinedTextField(
-                        value = serverUrlInput,
-                        onValueChange = { serverUrlInput = it },
-                        label = { Text("URL du serveur") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "Raccourcis :",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FilterChip(
-                            selected = serverUrlInput == "http://10.150.5.140:3000",
-                            onClick = { serverUrlInput = "http://10.150.5.140:3000" },
-                            label = { Text("PC Wi-Fi") }
-                        )
-                        FilterChip(
-                            selected = serverUrlInput == "http://10.0.2.2:3000",
-                            onClick = { serverUrlInput = "http://10.0.2.2:3000" },
-                            label = { Text("Émulateur") }
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.setServerUrl(serverUrlInput)
-                        showServerDialog = false
-                    }
-                ) {
-                    Text("Enregistrer")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showServerDialog = false }) {
-                    Text("Annuler")
-                }
-            }
-        )
     }
 }

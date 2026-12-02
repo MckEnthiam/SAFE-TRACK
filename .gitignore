@@ -37,3 +37,8 @@ scripts/node_modules/
 *.log
 *.tmp
 
+
+# Signature release (ne jamais publier)
+keystore.properties
+keystore/
+*.jks
